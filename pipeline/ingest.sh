@@ -10,10 +10,11 @@ CREATE TABLE IF NOT EXISTS staging.orders_raw (
   order_id    text,
   customer_id text,
   amount      numeric,
-  currency    text
+  currency    text,
+  discount    numeric
 );
 TRUNCATE staging.orders_raw;
-\copy staging.orders_raw (order_id, customer_id, amount, currency) FROM '$ORDERS_FILE' CSV HEADER
+\copy staging.orders_raw (order_id, customer_id, amount, currency, discount) FROM '$ORDERS_FILE' CSV HEADER
 SQL
 
 echo "orders loaded into staging.orders_raw"
