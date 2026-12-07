@@ -1,0 +1,19 @@
+database:
+  url: postgres://etl@warehouse:5432/orders
+  staging_schema: staging
+  warehouse_schema: warehouse
+
+inputs:
+  customers: data/customers.json
+  orders: data/orders.csv
+
+outputs:
+  summary: out/summary.csv
+
+fx_to_gbp:
+  GBP: 1.0
+  USD: 0.79
+  EUR: 0.85
+
+risk:
+  high_spend_gbp: 5000
