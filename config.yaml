@@ -6,6 +6,7 @@ database:
 inputs:
   customers: data/customers.json
   orders: data/orders.csv
+  refunds: data/refunds.csv
 
 outputs:
   summary: out/summary.csv

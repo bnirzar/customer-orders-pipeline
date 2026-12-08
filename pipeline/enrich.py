@@ -17,10 +17,11 @@ def load_customers(path):
 
 def load_orders(conn):
     rows = conn.execute(
-        "SELECT order_id, customer_id, amount, currency FROM staging.orders_raw"
+        "SELECT o.order_id, o.customer_id, o.amount, o.currency, COALESCE(r.refund_amount, 0) "
+        "FROM staging.orders_raw o LEFT JOIN staging.refunds_raw r ON r.order_id = o.order_id"
     ).fetchall()
     return [
-        {"order_id": r[0], "customer_id": r[1], "amount": r[2], "currency": r[3]}
+        {"order_id": r[0], "customer_id": r[1], "amount": r[2], "currency": r[3], "refund": r[4]}
         for r in rows
     ]
 
@@ -28,13 +29,13 @@ def load_orders(conn):
 def save(conn, enriched):
     conn.execute(
         "CREATE TABLE IF NOT EXISTS warehouse.enriched_orders "
-        "(order_id text, customer_id text, country text, amount_gbp numeric)"
+        "(order_id text, customer_id text, country text, amount_gbp numeric, net_amount_gbp numeric)"
     )
     for o in enriched:
         conn.execute(
-            "INSERT INTO warehouse.enriched_orders (order_id, customer_id, country, amount_gbp) "
-            "VALUES (%s, %s, %s, %s)",
-            (o["order_id"], o["customer_id"], o["country"], o["amount_gbp"]),
+            "INSERT INTO warehouse.enriched_orders (order_id, customer_id, country, amount_gbp, net_amount_gbp) "
+            "VALUES (%s, %s, %s, %s, %s)",
+            (o["order_id"], o["customer_id"], o["country"], o["amount_gbp"], o["net_amount_gbp"]),
         )
 
 
@@ -44,6 +45,7 @@ def enrich(orders, customers, fx):
         c = by_id[o["customer_id"]]
         o["country"] = c["country"]
         o["amount_gbp"] = o["amount"] * fx[o["currency"]]
+        o["net_amount_gbp"] = (o["amount"] - o["refund"]) * fx[o["currency"]]
     return orders
 
 
