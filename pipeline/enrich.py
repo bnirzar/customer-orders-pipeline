@@ -28,13 +28,13 @@ def load_orders(conn):
 def save(conn, enriched):
     conn.execute(
         "CREATE TABLE IF NOT EXISTS warehouse.enriched_orders "
-        "(order_id text, customer_id text, country text, amount_gbp numeric)"
+        "(order_id text, customer_id text, country text, amount_gbp numeric, amount_eur numeric)"
     )
     for o in enriched:
         conn.execute(
-            "INSERT INTO warehouse.enriched_orders (order_id, customer_id, country, amount_gbp) "
-            "VALUES (%s, %s, %s, %s)",
-            (o["order_id"], o["customer_id"], o["country"], o["amount_gbp"]),
+            "INSERT INTO warehouse.enriched_orders (order_id, customer_id, country, amount_gbp, amount_eur) "
+            "VALUES (%s, %s, %s, %s, %s)",
+            (o["order_id"], o["customer_id"], o["country"], o["amount_gbp"], o["amount_eur"]),
         )
 
 
@@ -44,6 +44,7 @@ def enrich(orders, customers, fx):
         c = by_id[o["customer_id"]]
         o["country"] = c["country"]
         o["amount_gbp"] = o["amount"] * fx[o["currency"]]
+        o["amount_eur"] = o["amount_gbp"] / fx["EUR"]
     return orders
 
 
