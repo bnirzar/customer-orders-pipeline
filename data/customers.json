@@ -1,5 +1,5 @@
 [
-  { "customer_id": "C001", "email": "ana@example.com", "country": "GB" },
-  { "customer_id": "C002", "email": "ben@example.com", "country": "US" },
-  { "customer_id": "C003", "email": "chloe@example.com", "country": "FR" }
+  {"customer_id": "C001", "email": "ana@example.com", "country": "GB", "segment": "retail"},
+  {"customer_id": "C002", "email": "ben@example.com", "country": "US", "segment": "enterprise"},
+  {"customer_id": "C003", "email": "chloe@example.com", "country": "FR", "segment": "retail"}
 ]
