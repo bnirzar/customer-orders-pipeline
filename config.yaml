@@ -17,3 +17,4 @@ fx_to_gbp:
 
 risk:
   high_spend_gbp: 5000
+  high_order_count: 20
